@@ -1,0 +1,52 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/configs/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id    Int     @id @default(autoincrement())
+  email String  @unique
+  name  String?
+}
+
+model Company {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  domains Domain[]
+}
+
+model Domain {
+  id         String       @id @default(uuid())
+  companyId  String
+  domain     String       @unique
+  type       DomainType
+  status     DomainStatus
+  verificationToken String?
+  txtRecord String?
+  verifiedAt DateTime?
+
+  company Company @relation(fields: [companyId], references: [id])
+}
+
+enum DomainType {
+  SUBDOMAIN
+  CUSTOM
+}
+
+enum DomainStatus {
+  PENDING
+  ACTIVE
+  FAILED
+}
